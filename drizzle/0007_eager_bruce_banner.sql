@@ -1,0 +1,1 @@
+ALTER TABLE "contractors" ADD COLUMN "recommended_by" text DEFAULT '' NOT NULL;

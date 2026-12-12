@@ -113,6 +113,11 @@ export default async function AdminSetupPage({
               }
             />
             <Row
+              label="Contractor &ldquo;Recommended by&rdquo;"
+              ok={status.contractorRecommendedByReady}
+              value={status.contractorRecommendedByReady ? "ready" : "missing"}
+            />
+            <Row
               label="FAQ answer links"
               ok={status.faqLinksReady}
               value={status.faqLinksReady ? "ready" : "missing"}

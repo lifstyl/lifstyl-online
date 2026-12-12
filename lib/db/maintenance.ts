@@ -28,6 +28,8 @@ export type DbStatus = {
   missingColumns: string[];
   /** FAQ answer-link columns, added after FAQs already existed in production. */
   faqLinksReady: boolean;
+  /** Contractors' "Recommended by" column, added after the table existed. */
+  contractorRecommendedByReady: boolean;
   agentCount: number | null;
   listingCount: number | null;
   managers: string[];
@@ -62,6 +64,7 @@ export async function getDbStatus(): Promise<DbStatus> {
     missingTables: [...REQUIRED_TABLES],
     missingColumns: [],
     faqLinksReady: false,
+    contractorRecommendedByReady: false,
     agentCount: null,
     listingCount: null,
     managers: [],
@@ -94,6 +97,10 @@ export async function getDbStatus(): Promise<DbStatus> {
     base.faqLinksReady =
       faqCols.includes("link_url") && faqCols.includes("link_label");
 
+    base.contractorRecommendedByReady = cols.some(
+      (c) => c.table_name === "contractors" && c.column_name === "recommended_by"
+    );
+
     if (base.agentsTable && base.missingColumns.length === 0) {
       const [{ count }] = await sql<{ count: number }[]>`
         SELECT count(*)::int AS count FROM agents`;
@@ -111,7 +118,8 @@ export async function getDbStatus(): Promise<DbStatus> {
     base.ok =
       base.missingTables.length === 0 &&
       base.missingColumns.length === 0 &&
-      base.faqLinksReady;
+      base.faqLinksReady &&
+      base.contractorRecommendedByReady;
   } catch (err) {
     base.error = err instanceof Error ? err.message : String(err);
   } finally {
@@ -212,6 +220,8 @@ const SCHEMA_STATEMENTS: string[] = [
      "description" text DEFAULT '' NOT NULL,
      "sort_order" integer DEFAULT 0 NOT NULL
    )`,
+  // "Recommended by" — added after the contractors table already existed.
+  `ALTER TABLE "contractors" ADD COLUMN IF NOT EXISTS "recommended_by" text DEFAULT '' NOT NULL`,
   // FAQ answer links — added after the FAQs table already existed in prod.
   `ALTER TABLE "faqs" ADD COLUMN IF NOT EXISTS "link_url" text DEFAULT '' NOT NULL`,
   `ALTER TABLE "faqs" ADD COLUMN IF NOT EXISTS "link_label" text DEFAULT '' NOT NULL`,

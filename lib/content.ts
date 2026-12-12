@@ -110,7 +110,21 @@ async function selectContractors(
     return await db.select().from(contractors).orderBy(order);
   } catch (err) {
     if (isUndefinedTable(err)) return null;
-    throw err;
+    if (!isUndefinedColumn(err)) throw err;
+    // Deployed before the Setup page's database update added
+    // "recommended_by": show the directory without it rather than 500ing.
+    const rows = await db
+      .select({
+        id: contractors.id,
+        name: contractors.name,
+        phone: contractors.phone,
+        email: contractors.email,
+        description: contractors.description,
+        sortOrder: contractors.sortOrder,
+      })
+      .from(contractors)
+      .orderBy(order);
+    return rows.map((r) => ({ ...r, recommendedBy: "" }));
   }
 }
 
