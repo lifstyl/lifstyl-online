@@ -30,6 +30,7 @@ export default async function ContractorsAndVendorsPage() {
                 // invisible once rendered but silently breaks tel:/mailto:.
                 const phone = c.phone.trim();
                 const email = c.email.trim();
+                const recommendedBy = c.recommendedBy.trim();
                 const digits = normalizePhone(phone);
                 return (
                   <article
@@ -39,6 +40,15 @@ export default async function ContractorsAndVendorsPage() {
                     <h2 className="font-serif text-xl leading-tight text-navy">
                       {c.name}
                     </h2>
+
+                    {recommendedBy && (
+                      <p className="mt-1.5 text-sm text-text-muted">
+                        Recommended by{" "}
+                        <span className="font-medium text-navy">
+                          {recommendedBy}
+                        </span>
+                      </p>
+                    )}
 
                     {c.description && (
                       <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-text-body">

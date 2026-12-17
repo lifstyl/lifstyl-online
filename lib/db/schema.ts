@@ -86,6 +86,8 @@ export const contractors = pgTable("contractors", {
   phone: text("phone").notNull().default(""),
   email: text("email").notNull().default(""),
   description: text("description").notNull().default(""),
+  /** Free-text name of whoever vouched for them, shown to agents. */
+  recommendedBy: text("recommended_by").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 

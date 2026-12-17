@@ -1,5 +1,5 @@
 {
-  "id": "b7f10f2e-f1d9-4664-939a-327fea924172",
+  "id": "8c81ef83-8e5b-4f17-a939-90af883c23f5",
   "prevId": "76266622-fa30-46ac-bfda-8ae79fdd78ed",
   "version": "7",
   "dialect": "postgresql",
@@ -155,6 +155,13 @@
         },
         "description": {
           "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "recommended_by": {
+          "name": "recommended_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -384,12 +391,6 @@
           "notNull": true,
           "default": 0
         },
-        "agent_id": {
-          "name": "agent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp",
@@ -405,21 +406,7 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "notifications_agent_id_agents_id_fk": {
-          "name": "notifications_agent_id_agents_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "agents",
-          "columnsFrom": [
-            "agent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "notifications_kind_entity_unique": {

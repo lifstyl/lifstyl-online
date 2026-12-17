@@ -17,7 +17,7 @@ export default async function AdminContractorsPage() {
     <>
       <EditorHeader
         title="Contractors & Vendors"
-        description="Companies and individuals the team works with. Only a name is required — phone, email, and description are optional. Listed A–Z here; the public page shuffles the order on every visit."
+        description="Companies and individuals the team works with. Only a name is required — phone, email, description, and who recommended them are optional. Listed A–Z here; the public page shuffles the order on every visit."
         previewHref="/contractors-and-vendors"
       />
 
@@ -66,6 +66,16 @@ export default async function AdminContractorsPage() {
               >
                 <textarea name="description" rows={3} className={inputClass} />
               </Field>
+              <Field
+                label="Recommended by (optional)"
+                hint="Shown to agents on the public page, e.g. “Jane Smith”."
+              >
+                <input
+                  name="recommendedBy"
+                  className={inputClass}
+                  placeholder="Agent's name"
+                />
+              </Field>
               <div>
                 <SubmitButton>Add to list</SubmitButton>
               </div>
@@ -111,6 +121,14 @@ export default async function AdminContractorsPage() {
                       defaultValue={c.description}
                       rows={3}
                       className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Recommended by (optional)">
+                    <input
+                      name="recommendedBy"
+                      defaultValue={c.recommendedBy}
+                      className={inputClass}
+                      placeholder="Agent's name"
                     />
                   </Field>
                   <div>

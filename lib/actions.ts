@@ -733,6 +733,7 @@ function contractorFieldsFrom(formData: FormData) {
     phone: str(formData, "phone"),
     email: str(formData, "email"),
     description: str(formData, "description"),
+    recommendedBy: str(formData, "recommendedBy"),
   };
 }
 
