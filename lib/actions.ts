@@ -26,7 +26,7 @@ import { normalizePhone, phoneLookupKey } from "./phone";
 import { normalizeUrl } from "./links";
 import { parseRoster } from "./roster";
 import { runMigrations } from "./db/maintenance";
-import { notifyAdmin, pruneNotificationsFor } from "./notify";
+import { notifyAdmin, notifyAgent, pruneNotificationsFor } from "./notify";
 import bcrypt from "bcryptjs";
 
 async function requireAdmin() {
@@ -618,11 +618,33 @@ export async function claimOpenHouse(formData: FormData) {
     .update(openHouses)
     .set({ hostAgentId: info.agentId, claimedAt: new Date() })
     .where(and(eq(openHouses.id, id), isNull(openHouses.hostAgentId)))
-    .returning({ id: openHouses.id });
+    .returning({
+      id: openHouses.id,
+      agentId: openHouses.agentId,
+      streetNumber: openHouses.streetNumber,
+      streetName: openHouses.streetName,
+      scheduledDate: openHouses.scheduledDate,
+      startTime: openHouses.startTime,
+      endTime: openHouses.endTime,
+    });
 
   if (claimed.length === 0) {
     throw new Error("Someone else already took this one.");
   }
+
+  // Tell the listing agent their open house has been picked up.
+  const post = claimed[0];
+  if (post.agentId !== info.agentId) {
+    await notifyAgent({
+      agentId: post.agentId,
+      kind: "open_house_taken",
+      entityId: id,
+      title: "Your open house has a host",
+      detail: `${info.name} is hosting ${post.streetNumber} ${post.streetName} — ${formatWindow(post.scheduledDate, post.startTime, post.endTime)}.`,
+      href: "/open-house-board",
+    });
+  }
+
   revalidateOpenHouses();
 }
 
@@ -647,7 +669,29 @@ export async function releaseOpenHouse(formData: FormData) {
     .update(openHouses)
     .set({ hostAgentId: null, claimedAt: null })
     .where(eq(openHouses.id, id));
+  // Clear the "you have a host" notice, both because it's no longer true and
+  // so the next agent to take it notifies the poster again (notices are
+  // unique per post).
+  await pruneNotificationsFor(["open_house_taken"], [id]);
   revalidateOpenHouses();
+}
+
+/** Dismiss the signed-in agent's own notices. */
+export async function markMyNotificationsRead() {
+  const info = await requireExclusivesAccess();
+  if (!info.agentId) return;
+  await db
+    .update(notifications)
+    .set({ readAt: new Date() })
+    .where(
+      and(
+        eq(notifications.agentId, info.agentId),
+        isNull(notifications.readAt)
+      )
+    );
+  revalidatePath("/open-house-board");
+  revalidatePath("/office-exclusives");
+  revalidatePath("/buyer-wishlists");
 }
 
 export async function deleteOpenHouse(formData: FormData) {
@@ -666,7 +710,7 @@ export async function deleteOpenHouse(formData: FormData) {
   }
 
   await db.delete(openHouses).where(eq(openHouses.id, id));
-  await pruneNotificationsFor(["new_open_house"], [id]);
+  await pruneNotificationsFor(["new_open_house", "open_house_taken"], [id]);
   revalidateOpenHouses();
 }
 

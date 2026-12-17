@@ -52,7 +52,7 @@ export async function runCleanup(now: Date = new Date()): Promise<CleanupResult>
     for (const id of ids) {
       await db.delete(openHouses).where(eq(openHouses.id, id));
     }
-    await pruneNotificationsFor(["new_open_house"], ids);
+    await pruneNotificationsFor(["new_open_house", "open_house_taken"], ids);
     result.openHousesDeleted = ids.length;
   }
 

@@ -249,11 +249,15 @@ export async function getOpenHouses(): Promise<OpenHouseWithAgents[] | null> {
   }
 }
 
-/** Newest first, unread before read, for the admin bell. */
+/**
+ * Newest first, for the admin bell. Scoped to notices with no agent, so an
+ * agent's own notifications never show up in the admin's list.
+ */
 export async function getNotifications(limit = 50) {
   return db
     .select()
     .from(notifications)
+    .where(isNull(notifications.agentId))
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
 }
@@ -262,8 +266,34 @@ export async function getUnreadNotificationCount(): Promise<number> {
   const rows = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(notifications)
-    .where(isNull(notifications.readAt));
+    .where(and(isNull(notifications.readAt), isNull(notifications.agentId)));
   return rows[0]?.count ?? 0;
+}
+
+/**
+ * Unread notices for one agent, newest first.
+ *
+ * Returns nothing rather than throwing if the recipient column isn't there
+ * yet — a deploy goes live before the admin runs the database update, and the
+ * agent boards shouldn't break in that window over a notification.
+ */
+export async function getAgentNotifications(agentId: number) {
+  try {
+    return await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.agentId, agentId),
+          isNull(notifications.readAt)
+        )
+      )
+      .orderBy(desc(notifications.createdAt))
+      .limit(20);
+  } catch (err) {
+    if (isUndefinedColumn(err) || isUndefinedTable(err)) return [];
+    throw err;
+  }
 }
 
 /** All agents, for the admin management screen. */

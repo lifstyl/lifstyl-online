@@ -241,6 +241,13 @@ const SCHEMA_STATEMENTS: string[] = [
        UNIQUE ("kind", "entity_id");
    EXCEPTION WHEN duplicate_table THEN NULL; WHEN duplicate_object THEN NULL;
    END $$`,
+  // Recipient — added once agents could receive notices of their own.
+  `ALTER TABLE "notifications" ADD COLUMN IF NOT EXISTS "agent_id" integer`,
+  `DO $$ BEGIN
+     ALTER TABLE "notifications" ADD CONSTRAINT "notifications_agent_id_agents_id_fk"
+       FOREIGN KEY ("agent_id") REFERENCES "agents"("id") ON DELETE CASCADE;
+   EXCEPTION WHEN duplicate_object THEN NULL;
+   END $$`,
 ];
 
 /**

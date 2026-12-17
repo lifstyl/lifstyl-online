@@ -238,6 +238,11 @@ export const notifications = pgTable(
     detail: text("detail").notNull().default(""),
     href: text("href").notNull().default(""),
     entityId: integer("entity_id").notNull().default(0),
+    // Who it's for. Null means the site admin, which is what every
+    // notification was before agents could receive any.
+    agentId: integer("agent_id").references(() => agents.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     readAt: timestamp("read_at"),
   },

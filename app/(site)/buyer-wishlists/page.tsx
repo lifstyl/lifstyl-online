@@ -53,6 +53,7 @@ export default async function BuyerWishlistsPage({
               <AgentBar
                 name={session.name}
                 isAdmin={session.isAdmin}
+                agentId={session.agentId}
                 redirectTo={PATH}
               />
 

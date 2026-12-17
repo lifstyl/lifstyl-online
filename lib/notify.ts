@@ -8,7 +8,9 @@ export type NotificationKind =
   | "new_wishlist"
   | "new_open_house"
   | "listing_expiring"
-  | "wishlist_expiring";
+  | "wishlist_expiring"
+  // Goes to the agent who posted the open house, not the admin.
+  | "open_house_taken";
 
 /**
  * Record an admin notification.
@@ -24,11 +26,38 @@ export async function notifyAdmin(params: {
   detail?: string;
   href?: string;
 }): Promise<boolean> {
+  return write({ ...params, agentId: null });
+}
+
+/**
+ * Notify one agent. Same table as the admin's notices, told apart by
+ * `agentId` — null is the admin's, a value is that agent's.
+ */
+export async function notifyAgent(params: {
+  agentId: number;
+  kind: NotificationKind;
+  entityId: number;
+  title: string;
+  detail?: string;
+  href?: string;
+}): Promise<boolean> {
+  return write(params);
+}
+
+async function write(params: {
+  agentId: number | null;
+  kind: NotificationKind;
+  entityId: number;
+  title: string;
+  detail?: string;
+  href?: string;
+}): Promise<boolean> {
   const inserted = await db
     .insert(notifications)
     .values({
       kind: params.kind,
       entityId: params.entityId,
+      agentId: params.agentId,
       title: params.title,
       detail: params.detail ?? "",
       href: params.href ?? "",

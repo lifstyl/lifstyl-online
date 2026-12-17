@@ -41,7 +41,11 @@ export default async function OfficeExclusivesPage({
             <AgentLogin error={searchParams.error} />
           ) : (
             <>
-              <AgentBar name={session.name} isAdmin={session.isAdmin} />
+              <AgentBar
+                name={session.name}
+                isAdmin={session.isAdmin}
+                agentId={session.agentId}
+              />
 
               {session.isAgent ? (
                 <AddListingPanel />
